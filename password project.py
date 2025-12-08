@@ -1,5 +1,3 @@
-
-# !pip install bcrypt
 import bcrypt
 import hashlib
 
@@ -29,14 +27,14 @@ username_input, password_input = user_inputs()
 
 print("this is the print in the user inputs block: ", username_input, password_input)
 
-def existing_user(username_input):
+def existing_user(un_input, pw_input):
   username_list = [d['username_db'] for d in user_database]
-  for username in username_list:
-    if username == username_input:
-      print("Sorry, this username already exists. Please try another username.")
-      username_input, password_input = user_inputs()
-    else:
-      createhashpw(password_input) #this will call hashpw if the first username in database doesn't match the input, will try to fix
+  if un_input in username_list:
+    print("Sorry, this username already exists. Please try another username.")
+    return user_inputs()
+  return un_input, pw_input
+
+username_input, password_input = existing_user(username_input, password_input)
 
 
 def createhashpw(plaintextpw: str):
@@ -45,8 +43,6 @@ def createhashpw(plaintextpw: str):
   hashed_password = bcrypt.hashpw(pwbytes, salt).decode('utf-8') #Decode the hash back to a string for storage
   return hashed_password
 
-
-existing_user(username_input)
 
 print(f"this is username: {username_input}, and this is password: {password_input}")
 
@@ -78,17 +74,18 @@ def password_check(stored_db):
     print("Would you like to check your password?")
     username_input, password_input = user_inputs()
     
-    for user in user_database:
-        if user['username_db'] != username_input:
-            print("Sorry, the username or password are incorrect")
-            user_inputs()
-        elif user['username_db'] == username_input:
-            password_input.encode("utf-8")
-            user['hashed_pw_db'].encode("utf-8")
-            if bcrypt.checkpw(password_input, user['hashed_pw_db']):
+    user_found = False
+    for user in stored_db:
+        if user['username_db'] == username_input:
+            user_found = True
+            if bcrypt.checkpw(password_input.encode("utf-8"), user['hashed_pw_db'].encode("utf-8")):
                 print("Password verified successfully.")
             else:
                 print("Sorry, the username or password are incorrect")
+            break
+    
+    if not user_found:
+        print("Sorry, the username or password are incorrect")
 
 password_check(user_database)
 
